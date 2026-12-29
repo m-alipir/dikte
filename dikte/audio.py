@@ -133,6 +133,14 @@ class Recorder(QObject):
             pcm = pcm[:aligned]
         return pcm, (len(pcm) // frame_bytes) / RATE
 
+    def snapshot_pcm_from(self, offset, max_bytes):
+        """Read a bounded, frame-aligned slice without copying earlier audio."""
+        frame = SAMPLE_WIDTH * CHANNELS
+        with self._lock:
+            end = min(len(self._buffer), offset + max_bytes)
+            end -= end % frame
+            return bytes(self._buffer[offset:end])
+
     def pause(self, value=True):
         """Stop taking sound in without letting go of the microphone.
 

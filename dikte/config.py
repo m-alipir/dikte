@@ -507,6 +507,8 @@ DEFAULTS = {
     # when whisper.cpp cannot open a model below a non-ASCII Windows profile.
     "local_models_dir": "",
     "local_draft_preview": False,
+    # Sends audio in pieces while recording, incurring extra requests.
+    "api_draft_preview": False,
     "local_draft_model": "ggml-base-q5_1.bin",
 
     "cleanup_enabled": True,
@@ -946,6 +948,11 @@ class Config:
             and ggml.program_path(ggml.WHISPER, self["local_binary"])
             and ggml.have_model(ggml.whisper_model_path(draft_model))
         )
+
+    def api_draft_ready(self):
+        return bool(self["api_draft_preview"]
+                    and self["transcribe_provider"] != "local"
+                    and self.transcribe_ready())
 
     def apply_local(self):
         """Hand the local settings to the servers, restarting what they change."""
